@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026) | Open-Source Retrospectives</title>
+<title>Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026) | First Contact</title>
 <link rel="canonical" href="https://rtmalikian.github.io/medical-imaging-dicom-open-source-reliability/">
 <meta name="description" content="Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026). By Raphael Malikian. Zenodo DOI 10.5281/zenodo.23549102.">
 <meta name="citation_title" content="Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026)">
@@ -107,17 +107,17 @@ footer .seriesline{font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-
 </head>
 <body>
 <div class="masthead"><div class="wrap">
-<div class="wordmark">Open-Source Retrospectives</div>
-<div class="mast-sub">Raphael Malikian · Retrospective Analyses of Open-Source Contributions</div>
+<div class="wordmark">First Contact</div>
+<div class="mast-sub">Open Journal of Clinical AI and Primary Care Evidence Synthesis · Editor: Raphael Malikian</div>
 </div></div>
 <nav class="journalnav"><div class="wrap">
-<a href="https://github.com/rtmalikian?tab=repositories">Browse</a>
+<a href="https://rtmalikian.github.io/first-contact/">Journal Home</a>
 <a href="https://zenodo.org/records/23549102">Zenodo</a>
 <a href="https://orcid.org/0009-0008-4326-4205">ORCID</a>
 <a href="https://github.com/rtmalikian/medical-imaging-dicom-open-source-reliability">GitHub</a>
 </div></nav>
 <div class="wrap">
-<p class="crumb"><a href="https://github.com/rtmalikian">Raphael Malikian</a> &rsaquo; Open-Source Retrospectives &rsaquo; Retrospective Analysis</p>
+<p class="crumb"><a href="https://rtmalikian.github.io/first-contact/">First Contact</a> &rsaquo; Retrospective Analysis</p>
 <div class="typerow"><span class="arttype">Retrospective analysis</span><span class="oa">Open Access</span></div>
 <header class="article-head">
 <h1>Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026)</h1>
@@ -126,7 +126,7 @@ footer .seriesline{font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-
 <p class="affil"><sup>1</sup> Independent Researcher, Palmdale, CA, USA</p>
 <p class="corr">Corresponding author: Raphael Malikian, <a href="mailto:rtmalikian@gmail.com">rtmalikian@gmail.com</a> · ORCID <a href="https://orcid.org/0009-0008-4326-4205">0009-0008-4326-4205</a></p>
 <p class="publine">Published: 22 October 2026 &middot; Version 1.0</p>
-<p class="citeline">Malikian R. Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026). Version 1.0; 2026. DOI: <a href="https://doi.org/10.5281/zenodo.23549102">https://doi.org/10.5281/zenodo.23549102</a></p>
+<p class="citeline">Malikian R. Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026). First Contact. 2026;1(1):188–206. DOI: <a href="https://doi.org/10.5281/zenodo.23549102">https://doi.org/10.5281/zenodo.23549102</a></p>
 </header>
 <div class="actions">
 <a class="primary" href="https://github.com/rtmalikian/medical-imaging-dicom-open-source-reliability/raw/main/article2-medical-imaging.pdf">Download PDF</a>
@@ -214,7 +214,7 @@ footer .seriesline{font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-
 </tbody>
 </table>
 <p>The merged ngff-zarr PR was a fix in the OME-NGFF conversion path, listed here for completeness.</p>
-<figure><img alt="Figure 1. Pull requests by repository, grouped by outcome." src="figures/fig1_by_repo.png"><figcaption>Figure 1. Pull requests by repository, grouped by outcome.</figcaption></figure><p><strong>Figure 1. Pull requests by repository, grouped by outcome.</strong></p>
+<p><figure><img alt="Figure 1. Pull requests by repository, grouped by outcome." src="figures/fig1_by_repo.png"><figcaption>Figure 1. Pull requests by repository, grouped by outcome.</figcaption></figure><strong>Figure 1. Pull requests by repository, grouped by outcome.</strong></p>
 <p>Horizontal bar chart, one pair of bars per repository. Nipype and ngff-zarr each show a single merged PR.</p>
 <!-- FIGURE 1 DATA (plot verbatim)
 Repositories: MONAI, Nipype, ngff-zarr
@@ -311,7 +311,7 @@ Nipype #3755: 68 days
 <p>PR #8926 dealt with a crash. In MONAI's <code>DICOMReader</code>, <code>_get_affine</code> computes the affine from DICOM metadata. For a single-slice volume the computation divided by a quantity that is zero when a study has one slice. It raised a division-by-zero error on a geometry that occurs in real practice: a scout view, a localiser, a truncated series. The fix guarded the computation. A crash is an irritating failure. It is also an honest one. The user knows something went wrong.</p>
 <p>PR #8922 dealt with the dishonest version of the same problem, and Figure 3 shows its merged PR page. MONAI's <code>PydicomReader</code> reads DICOM through pydicom, a Python library for working with DICOM files [13]. When the metadata in a file could not support an affine, the reader carried on and said nothing. The user received an image with a default or incomplete geometry and no signal that the geometry was a guess. The fix made the reader issue a warning in that situation. The image still loads. The user now knows its spatial grounding is uncertain and can decide what to do with it.</p>
 <p>[FIGURE 3: Screenshot, MONAI PR #8922 merged pull request page]</p>
-<figure><img alt="Figure 3. The merged pull request page for MONAI #8922, showing the change that made PydicomReader warn when it cannot determine the image affine." src="figures/fig3_screenshot_pr8922.png"><figcaption>Figure 3. The merged pull request page for MONAI #8922, showing the change that made PydicomReader warn when it cannot determine the image affine.</figcaption></figure><p><strong>Figure 3.</strong> The merged pull request page for MONAI #8922, showing the change that made <code>PydicomReader</code> warn when it cannot determine the image affine.</p>
+<p><figure><img alt="Figure 3." src="figures/fig3_screenshot_pr8922.png"><figcaption>Figure 3.</figcaption></figure><strong>Figure 3.</strong> The merged pull request page for MONAI #8922, showing the change that made <code>PydicomReader</code> warn when it cannot determine the image affine.</p>
 <p>The difference between the two cases matters more than either fix. A crash stops a pipeline and costs time. Silence costs accuracy and gives no receipt.</p>
 <h3 id="the-warnings-cases">The warnings cases</h3>
 <p>Three merged PRs concerned how MONAI warns its users. PR #8928 fixed a misuse in <code>verify_report_format</code>. The code used <code>raise UserWarning</code>, which treats a warning category as an exception and stops execution. That is the wrong behaviour for a condition the code meant to flag and then continue past. The fix used <code>warnings.warn()</code>, which records the warning and lets execution proceed.</p>
@@ -400,13 +400,17 @@ Nipype #3755: 68 days
 </div>
 <div class="box" id="cite">
 <h3>Cite this article</h3>
-<p>Malikian R. Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026). Version 1.0; 2026. DOI: 10.5281/zenodo.23549102</p>
+<p>Malikian R. Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026). First Contact. 2026;1(1):188–206. DOI: 10.5281/zenodo.23549102</p>
 <p><strong>BibTeX</strong> <button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('bib').innerText)">Copy</button></p>
 <pre id="bib">@misc{malikian2026imaging,
   author       = {Malikian, Raphael},
   title        = {Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026)},
   year         = {2026},
   version      = {1.0},
+  journal      = {First Contact},
+  volume       = {1},
+  number       = {1},
+  pages        = {188–206},
   publisher    = {Zenodo},
   doi          = {10.5281/zenodo.23549102},
   url          = {https://doi.org/10.5281/zenodo.23549102},
@@ -419,11 +423,16 @@ TI  - Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Sou
 PY  - 2026
 DO  - 10.5281/zenodo.23549102
 UR  - https://doi.org/10.5281/zenodo.23549102
+JO  - First Contact
+VL  - 1
+IS  - 1
+SP  - 188
+EP  - 206
 ER  -</pre>
 </div>
 <div class="box">
 <h3>Article information</h3>
-<p>Published: 22 October 2026 (Version 1.0), Zenodo preprint.</p>
+<p>Published: 22 October 2026 (Version 1.0), Zenodo preprint. Journal citation: First Contact. 2026;1(1):188–206.</p>
 <p>Funding: none. Conflicts of interest: the author declares no conflicts of interest and no industry affiliations (see Declarations in the full text).</p>
 <p>Correspondence: Raphael Malikian, <a href="mailto:rtmalikian@gmail.com">rtmalikian@gmail.com</a>, Palmdale, CA, USA. ORCID <a href="https://orcid.org/0009-0008-4326-4205">0009-0008-4326-4205</a>.</p>
 <p>Peer review: this landing page reproduces the deposited manuscript; any journal peer-review status is stated in the repository README.</p>
@@ -449,7 +458,7 @@ ER  -</pre>
 <footer>
 <p>This is an open access article distributed under the terms of the Creative Commons Attribution 4.0 International Licence (CC BY 4.0), which permits use, distribution, and reproduction in any medium, provided the original author and source are credited.</p>
 <p>© 2026 Raphael Malikian. DOI: <a href="https://doi.org/10.5281/zenodo.23549102">https://doi.org/10.5281/zenodo.23549102</a></p>
-<p class="seriesline">Open-Source Retrospectives — Raphael Malikian · Retrospective Analyses of Open-Source Contributions</p>
+<p class="seriesline">First Contact — Open Journal of Clinical AI and Primary Care Evidence Synthesis</p>
 </footer>
 </div>
 </body>
