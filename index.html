@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026) | Open-Source Retrospectives</title>
+<link rel="canonical" href="https://rtmalikian.github.io/medical-imaging-dicom-open-source-reliability/">
+<meta name="description" content="Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026). By Raphael Malikian. Zenodo DOI 10.5281/zenodo.23549102.">
+<meta name="citation_title" content="Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026)">
+<meta name="citation_author" content="Malikian, Raphael">
+<meta name="citation_publication_date" content="2026/10/22">
+<meta name="citation_doi" content="10.5281/zenodo.23549102">
+<meta name="citation_pdf_url" content="https://github.com/rtmalikian/medical-imaging-dicom-open-source-reliability/raw/main/article2-medical-imaging.pdf">
+<meta name="citation_publisher" content="Zenodo">
+<meta name="citation_language" content="en">
+<meta name="citation_keyword" content="medical imaging">
+<meta name="citation_keyword" content="DICOM">
+<meta name="citation_keyword" content="MONAI">
+<meta name="citation_keyword" content="Nipype">
+<meta name="citation_keyword" content="open-source software">
+<meta name="citation_keyword" content="patient safety">
+<meta name="citation_keyword" content="affine transformation">
+<meta name="citation_keyword" content="software reliability">
+<meta name="DC.title" content="Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026)">
+<meta name="DC.creator" content="Raphael Malikian">
+<meta name="DC.date" content="2026-10-22">
+<meta name="DC.identifier" content="https://doi.org/10.5281/zenodo.23549102">
+<meta name="DC.type" content="Text">
+<meta name="DC.rights" content="CC BY 4.0">
+<meta property="og:title" content="Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026)">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rtmalikian.github.io/medical-imaging-dicom-open-source-reliability/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--navy:#14406e;--navy2:#1d5aa8;--ink:#1a1a1a;--mut:#5c6670;--line:#d9dee4;
+--rule:#9aa7b4;--panel:#f7f9fb;--boxbg:#fbfbf8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:#fff;line-height:1.6}
+.wrap{max-width:1200px;margin:0 auto;padding:0 22px}
+a{color:var(--navy2)}
+.masthead{border-top:5px solid var(--navy);border-bottom:1px solid var(--ink);padding:20px 0 14px}
+.wordmark{font-size:37px;font-weight:bold;letter-spacing:.01em;color:#0e2a47;line-height:1.05}
+.mast-sub{font-family:Helvetica,Arial,sans-serif;font-size:12.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mut);margin-top:5px}
+.journalnav{border-bottom:1px solid var(--line)}
+.journalnav .wrap{display:flex;gap:26px;padding-top:8px;padding-bottom:8px}
+.journalnav a{font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#24313d;text-decoration:none}
+.journalnav a:hover{color:var(--navy2);text-decoration:underline}
+.crumb{font-family:Helvetica,Arial,sans-serif;font-size:12.5px;color:var(--mut);margin:18px 0 0}
+.crumb a{color:var(--mut);text-decoration:none} .crumb a:hover{text-decoration:underline}
+.typerow{display:flex;align-items:center;gap:12px;margin:10px 0 0;flex-wrap:wrap}
+.arttype{font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:bold;letter-spacing:.13em;text-transform:uppercase;color:var(--navy)}
+.oa{font-family:Helvetica,Arial,sans-serif;font-size:11.5px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:#14632d;border:1px solid #14632d;border-radius:3px;padding:2px 8px}
+.article-head{border-bottom:2px solid var(--ink);padding-bottom:16px}
+h1{font-size:33px;line-height:1.22;margin:14px 0 8px;color:#101c28;font-weight:bold}
+.standfirst{font-size:17.5px;color:#3c4753;margin:0 0 18px}
+.authors{font-size:17px;margin:0 0 3px}
+.authors sup{font-size:11px}
+.affil{font-size:14px;color:#3c4753;margin:0 0 3px}
+.corr{font-size:14px;color:#3c4753;margin:0 0 12px}
+.publine{font-family:Helvetica,Arial,sans-serif;font-size:13.5px;color:#24313d;margin:0 0 5px}
+.citeline{font-size:14.5px;color:#24313d;margin:0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+.actions a,.actions button{font-family:Helvetica,Arial,sans-serif;font-size:13.5px;font-weight:bold;text-decoration:none;border:1px solid var(--navy);border-radius:3px;padding:8px 16px;color:var(--navy);background:#fff;cursor:pointer}
+.actions a.primary{background:var(--navy);color:#fff}
+.actions a:hover,.actions button:hover{background:#e8eef5}
+.actions a.primary:hover{background:var(--navy2)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;margin-top:22px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+article h2{font-size:21px;color:#101c28;border-bottom:1px solid var(--rule);padding-bottom:5px;margin:36px 0 12px}
+article h3{font-size:17px;color:#101c28;margin:26px 0 8px}
+article h4{font-size:15px;color:#101c28;margin:20px 0 6px}
+article p{margin:0 0 11px}
+article table{border-collapse:collapse;width:100%;font-size:13px;margin:16px 0;line-height:1.45}
+article th{background:none;color:var(--ink);text-align:left;font-weight:bold;padding:6px 8px;border-top:2.5px solid #101c28;border-bottom:1px solid #101c28}
+article td{border:none;padding:5px 8px;vertical-align:top}
+article tbody tr:last-child td{border-bottom:2.5px solid #101c28}
+article figure{margin:22px 0}
+article figure img{max-width:100%;border:1px solid var(--line)}
+article figcaption{font-size:13.5px;color:#24313d;margin-top:7px;font-family:Helvetica,Arial,sans-serif;line-height:1.5}
+.abstract-panel{background:var(--panel);border:1px solid var(--line);padding:16px 22px 8px;margin:4px 0 10px}
+.abstract-panel h2{border:none;font-size:14px;letter-spacing:.13em;text-transform:uppercase;color:var(--navy);margin:0 0 10px;padding:0;font-family:Helvetica,Arial,sans-serif}
+.keyfindings{background:var(--boxbg);border:1px solid var(--line);border-top:3px solid var(--navy);padding:13px 20px 5px;margin:20px 0}
+.keyfindings h2{border:none;font-size:13.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--navy);margin:0 0 8px;padding:0;font-family:Helvetica,Arial,sans-serif}
+ol.refs{padding-left:0;list-style-position:outside;margin-left:2.1em}
+ol.refs li{margin-bottom:7px;padding-left:.4em}
+aside .box{border:1px solid var(--line);background:#fff;padding:14px 16px;margin-bottom:18px}
+aside h3{margin:0 0 9px;font-size:13px;font-family:Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--navy);border-bottom:1px solid var(--line);padding-bottom:6px}
+aside p,aside li{font-size:13.5px}
+aside ul{margin:6px 0;padding-left:18px}
+aside ul.contents{list-style:none;padding-left:0} aside ul.contents li{margin-bottom:5px}
+aside ul.contents a{color:#24313d;text-decoration:none} aside ul.contents a:hover{text-decoration:underline;color:var(--navy2)}
+.dl a.btn{display:block;background:var(--navy);color:#fff;text-align:center;padding:10px;border-radius:3px;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-weight:bold;margin-bottom:8px}
+.dl a.btn:hover{background:var(--navy2)}
+.dl a.alt{background:#fff;color:var(--navy);border:1px solid var(--navy);font-weight:normal}
+.dl p{color:var(--mut);margin:6px 0 0}
+pre{white-space:pre-wrap;font-size:11px;background:#f6f4ef;padding:8px;line-height:1.4}
+button.copy{font-size:12px;cursor:pointer}
+footer{border-top:2px solid var(--ink);margin-top:44px;padding:16px 0 36px;font-size:13.5px;color:#3c4753}
+footer .seriesline{font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--mut);margin-top:10px}
+@media print{
+ .masthead .journalnav,.crumb,.actions,aside,button.copy{display:none}
+ .grid{grid-template-columns:1fr}
+ body{font-size:11pt;line-height:1.5} a{color:#000;text-decoration:none}
+ article h2{break-after:avoid} article table,article figure{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="masthead"><div class="wrap">
+<div class="wordmark">Open-Source Retrospectives</div>
+<div class="mast-sub">Raphael Malikian · Retrospective Analyses of Open-Source Contributions</div>
+</div></div>
+<nav class="journalnav"><div class="wrap">
+<a href="https://github.com/rtmalikian?tab=repositories">Browse</a>
+<a href="https://zenodo.org/records/23549102">Zenodo</a>
+<a href="https://orcid.org/0009-0008-4326-4205">ORCID</a>
+<a href="https://github.com/rtmalikian/medical-imaging-dicom-open-source-reliability">GitHub</a>
+</div></nav>
+<div class="wrap">
+<p class="crumb"><a href="https://github.com/rtmalikian">Raphael Malikian</a> &rsaquo; Open-Source Retrospectives &rsaquo; Retrospective Analysis</p>
+<div class="typerow"><span class="arttype">Retrospective analysis</span><span class="oa">Open Access</span></div>
+<header class="article-head">
+<h1>Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026)</h1>
+
+<p class="authors"><strong>Raphael Malikian</strong><sup>1</sup></p>
+<p class="affil"><sup>1</sup> Independent Researcher, Palmdale, CA, USA</p>
+<p class="corr">Corresponding author: Raphael Malikian, <a href="mailto:rtmalikian@gmail.com">rtmalikian@gmail.com</a> · ORCID <a href="https://orcid.org/0009-0008-4326-4205">0009-0008-4326-4205</a></p>
+<p class="publine">Published: 22 October 2026 &middot; Version 1.0</p>
+<p class="citeline">Malikian R. Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026). Version 1.0; 2026. DOI: <a href="https://doi.org/10.5281/zenodo.23549102">https://doi.org/10.5281/zenodo.23549102</a></p>
+</header>
+<div class="actions">
+<a class="primary" href="https://github.com/rtmalikian/medical-imaging-dicom-open-source-reliability/raw/main/article2-medical-imaging.pdf">Download PDF</a>
+<button type="button" onclick="window.print()">Print</button>
+<a href="#cite">Cite</a>
+<a href="https://twitter.com/intent/tweet?text=Silent%20Failures%20in%20the%20Imaging%20Stack:%20A%20Retrospective%20Analysis%20of%20Open-Source%20Contributions%20to%20Medical%20Imaging%20Software:%20DICOM%20Geometry,%20Warnings%20Discipline,%20and%20Pipeline%20Reliability%20(2025-2026)&url=https://rtmalikian.github.io/medical-imaging-dicom-open-source-reliability/" target="_blank" rel="noopener">Share</a>
+</div>
+<div class="grid">
+<article>
+<section class="abstract-panel">
+<h2 id="abstract">Abstract</h2>
+<p><strong>Background.</strong> Medical imaging AI runs on shared open-source code. MONAI supplies deep learning tools for healthcare imaging. Nipype connects neuroimaging packages into pipelines. DICOM readers sit underneath both. A defect in shared code reaches every project built on it.</p>
+<p><strong>Purpose.</strong> To describe what one contributor's public pull request (PR) record in medical imaging software shows about the defects in this code, how maintainers handled the fixes, and what the refusals teach.</p>
+<p><strong>Methods.</strong> I extracted my full PR record from the GitHub API on 21 October 2026 (213 PRs across 94 repositories). The imaging subset held PRs to Project-MONAI/MONAI, nipy/nipype, and fideus-labs/ngff-zarr. I recorded status (merged, closed unmerged, open), dates, and review course for each PR. Six merged cases and two closed cases were read closely.</p>
+<p><strong>Results.</strong> The subset held 9 PRs: 7 merged (77.8%), 2 closed unmerged, none open. MONAI accounted for 7 PRs (5 merged). Two merged MONAI fixes dealt with the DICOM affine: a division by zero on single-slice volumes (#8926), and a reader that had said nothing when it could not determine the affine (#8922). Three merged fixes dealt with warnings: a warning raised as an exception (#8928), and warnings missing <code>stacklevel=2</code> in losses (#8930) and metrics (#8932). Nipype #3755 fixed a <code>TypeError</code> when a search template matched exactly one file. It took about 68 days to merge, the longest wait in the subset. The two closed PRs were a substantive change to a variational autoencoder that maintainers did not accept (#8921), and a spelling fix too small to be worth review time (#8924).</p>
+<p><strong>Conclusions.</strong> The dangerous defects in these nine PRs were quiet ones. A wrong affine produces no error message. It produces a wrong answer that looks right. Small fixes to readers and warnings, checked by tests and reviewed in public, are a practical way to reduce that risk.</p>
+</section>
+<section class="keyfindings"><h2>Key findings (Results)</h2><p>The subset held 9 PRs: 7 merged (77.8%), 2 closed unmerged, none open. MONAI accounted for 7 PRs (5 merged). Two merged MONAI fixes dealt with the DICOM affine: a division by zero on single-slice volumes (#8926), and a reader that had said nothing when it could not determine the affine (#8922). Three merged fixes dealt with warnings: a warning raised as an exception (#8928), and warnings missing <code>stacklevel=2</code> in losses (#8930) and metrics (#8932). Nipype #3755 fixed a <code>TypeError</code> when a search template matched exactly one file. It took about 68 days to merge, the longest wait in the subset. The two closed PRs were a substantive change to a variational autoencoder that maintainers did not accept (#8921), and a spelling fix too small to be worth review time (#8924).</p></section>
+<h2 id="introduction">Introduction</h2>
+<p>A scan taken today may be re-read by software written years from now. The Digital Imaging and Communications in Medicine (DICOM) standard governs how images and their metadata are stored and exchanged [3]. Bidgood and colleagues explained in 1997 that DICOM was built to solve a practical problem: equipment from different makers had to work together [4]. A modern pipeline reads files from many scanner generations, registers them, and feeds them to a learning model. Each step trusts the geometry recorded by the step before.</p>
+<p>Geometry is where trust gets tested. An image in a DICOM file is a grid of voxels. The affine transformation places that grid in physical space, carrying voxel spacing, orientation, and origin. If the affine is wrong, the image is in the wrong place. Measurements come out wrong. Overlays shift. Pianykh gives a clear account of how much clinical meaning rides on DICOM header fields that most users never inspect [5]. Larobina and Murino make the same point: format details look like bookkeeping until they change an interpretation [6].</p>
+<p>Open-source projects now carry much of this load. Cardoso and colleagues describe MONAI as a PyTorch-based framework for deep learning in healthcare imaging, with readers, transforms, losses, and metrics in one codebase [7]. Nipype, described by Gorgolewski and colleagues in 2011, wraps neuroimaging tools in a common Python interface so pipelines can be built and rerun [8]. Tools such as 3D Slicer [9] and the Advanced Normalization Tools [10] work in the same environment. The Open Microscopy Environment next-generation file format (OME-NGFF) extends the problem to very large bioimages stored as chunked Zarr arrays [11]. Small teams maintain these projects. Their code is read, tested, and corrected in public.</p>
+<p>My own route into this code came from engineering. In 2014 we published measurements of roughening on retrieved total knee arthroplasty femoral components in <em>The Knee</em> [1]. A year earlier we published the design of a four-station knee wear simulator in the <em>Journal of Bioengineering and Biomedical Science</em> [2]. That work taught a habit I still use: check the instrument before you blame the result. Reading imaging code with that habit, I kept finding the same fault. The code failed quietly, or it crashed on a case that should never have been unusual, or it warned the user in a way the user could not act on.</p>
+<p>Sculley and colleagues warned in 2015 that machine learning systems collect hidden technical debt in the code around the model [12]. The imaging stack holds its own version of that debt, in readers and file handling that few people revisit once they appear to work.</p>
+<h3 id="purpose-of-the-paper">Purpose of the Paper</h3>
+<p>Published work on medical imaging AI concentrates on models and benchmark accuracy. Far less is published about the ordinary software underneath the models, examined at the level of individual defects and review decisions. We have good accounts of how models fail and thin accounts of how the shared imaging code they run on fails, gets fixed, or gets refused.</p>
+<p>This paper fills a small part of that gap with a fully public record. Every claim in it can be checked against a PR page: the code change, the tests, the comments, the outcome, and the dates. The paper asks three questions.</p>
+<p><strong>RQ1.</strong> What kinds of defects appear in one contributor's medical imaging PR record, and which of them carry the most risk if left unfixed?</p>
+<p><strong>RQ2.</strong> How did maintainers respond to the proposed fixes, in outcome and in time, and what separated the merged fixes from the refused ones?</p>
+<p><strong>RQ3.</strong> What working practices follow from this record for a contributor who wants fixes accepted without wasting maintainer time?</p>
+<h2 id="methods">Methods</h2>
+<h3 id="data-source-and-extraction">Data source and extraction</h3>
+<p>I queried the GitHub API on 21 October 2026 for all PRs authored by my account (rtmalikian). The full record returned 213 PRs across 94 repositories: 56 merged (54 into projects I do not own), 55 closed unmerged, and 102 open at extraction. This paper is the second in a series that divides that record by domain. The first covered clinical natural language processing and de-identification. A third covers vector databases and retrieval.</p>
+<h3 id="subset-definition">Subset definition</h3>
+<p>The imaging subset comprised PRs to Project-MONAI/MONAI [7], nipy/nipype [8], and fideus-labs/ngff-zarr, a tool that converts images to the OME-NGFF format [11]. The subset contained 9 PRs. Status followed GitHub's record. A PR counted as merged when GitHub recorded a merge time. A PR counted as closed unmerged when it was closed with no merge recorded. Time to merge was the calendar days from opening to merge, rounded to the nearest day and reported as approximate in Table 2 and Figure 2.</p>
+<h3 id="case-selection">Case selection</h3>
+<p>Six merged PRs were selected for close reading because each had a failure mode that could be stated in one sentence. Two closed unmerged PRs were selected because both were refused, for different reasons. One merged PR (ngff-zarr) appears in Table 1 and Figure 1 and gets one line in the text. The record did not support a detailed account of its mechanism, so I have not written one.</p>
+<h3 id="working-method-behind-the-prs">Working method behind the PRs</h3>
+<p>Each PR followed the same routine. I reproduced the defect locally before changing code. The repository's contribution template and test layout set the format. Tests had to pass locally before the PR opened. Commits carried a Developer Certificate of Origin sign-off where the project required one. Corrections after review went in as new commits on top of the old ones. I do not force-push over a review in progress, because a reviewer needs to see what changed since their last read. My comment practice is written down in my working notes: stay on the evidence, answer the point raised, be polite when the answer is no. Where a request could be read two ways, I asked first.</p>
+<h3 id="ethics">Ethics</h3>
+<p>Public software records only. No patients, no clinical images, no data from any healthcare organisation. This is not human-subjects research.</p>
+<h2 id="results">Results</h2>
+<h3 id="the-subset-as-a-whole">The subset as a whole</h3>
+<p>Table 1 gives the subset by repository, and Figure 1 shows the same counts as bars. Seven of nine PRs merged (77.8%). None remained open. The full record of 213 PRs held 102 open at extraction, many of them recent. Read the contrast with care. The MONAI PRs were filed in June and July 2026, so they had months to resolve. Recency explains part of the pattern. MONAI's active review of small, tested changes may explain another part. Nine cases cannot separate those two accounts.</p>
+<p><strong>Table 1. Medical imaging and research computing PRs by repository, extracted 21 October 2026.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Repository</th>
+<th>PRs</th>
+<th>Merged</th>
+<th>Closed unmerged</th>
+<th>Open</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Project-MONAI/MONAI</td>
+<td>7</td>
+<td>5</td>
+<td>2</td>
+<td>0</td>
+</tr>
+<tr>
+<td>nipy/nipype</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>fideus-labs/ngff-zarr</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>9</strong></td>
+<td><strong>7</strong></td>
+<td><strong>2</strong></td>
+<td><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The merged ngff-zarr PR was a fix in the OME-NGFF conversion path, listed here for completeness.</p>
+<figure><img alt="Figure 1. Pull requests by repository, grouped by outcome." src="figures/fig1_by_repo.png"><figcaption>Figure 1. Pull requests by repository, grouped by outcome.</figcaption></figure><p><strong>Figure 1. Pull requests by repository, grouped by outcome.</strong></p>
+<p>Horizontal bar chart, one pair of bars per repository. Nipype and ngff-zarr each show a single merged PR.</p>
+<!-- FIGURE 1 DATA (plot verbatim)
+Repositories: MONAI, Nipype, ngff-zarr
+Merged:        5, 1, 1
+Closed unmerged: 2, 0, 0
+Open:          0, 0, 0
+-->
+
+<h3 id="time-to-merge">Time to merge</h3>
+<figure><img alt="Figure 2 plots time to merge for the six dated merged cases in Table 2. Five merged within about three weeks. Nipype #3755 is the outlier at about 68 days. The warnings fixes were fastest: #8932 at about 6 days and #8930 at about 7 days. The affine warning fix, #8922, took about 23 days and carried the most review discussion. That fits its nature: a new warning changes what every user of that reader sees, so reviewers had a behaviour change to judge." src="figures/fig2_time_to_merge.png"><figcaption>Figure 2 plots time to merge for the six dated merged cases in Table 2. Five merged within about three weeks. Nipype #3755 is the outlier at about 68 days. The warnings fixes were fastest: #8932 at about 6 days and #8930 at about 7 days. The affine warning fix, #8922, took about 23 days and carried the most review discussion. That fits its nature: a new warning changes what every user of that reader sees, so reviewers had a behaviour change to judge.</figcaption></figure><p>Figure 2 plots time to merge for the six dated merged cases in Table 2. Five merged within about three weeks. Nipype #3755 is the outlier at about 68 days. The warnings fixes were fastest: #8932 at about 6 days and #8930 at about 7 days. The affine warning fix, #8922, took about 23 days and carried the most review discussion. That fits its nature: a new warning changes what every user of that reader sees, so reviewers had a behaviour change to judge.</p>
+<p><strong>Figure 2. Time to merge in days for the six dated merged cases.</strong></p>
+<p>Bar chart, one bar per PR, ordered by duration. Five bars cluster under 25 days. Nipype #3755 extends to about 68 days.</p>
+<!-- FIGURE 2 DATA (plot verbatim)
+MONAI #8932: 6 days
+MONAI #8930: 7 days
+MONAI #8926: 10 days
+MONAI #8928: 11 days
+MONAI #8922: 23 days
+Nipype #3755: 68 days
+-->
+
+<h3 id="case-studies">Case studies</h3>
+<p><strong>Table 2. Cases selected for close reading.</strong></p>
+<table>
+<thead>
+<tr>
+<th>PR</th>
+<th>Repository</th>
+<th>Short description</th>
+<th>Outcome</th>
+<th>Time to merge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#8926</td>
+<td>MONAI</td>
+<td>Guard against division by zero in DICOM affine computation</td>
+<td>Merged 29 Jun 2026</td>
+<td>About 10 days</td>
+</tr>
+<tr>
+<td>#8922</td>
+<td>MONAI</td>
+<td>Warn when the DICOM reader cannot determine the affine</td>
+<td>Merged 11 Jul 2026</td>
+<td>About 23 days</td>
+</tr>
+<tr>
+<td>#8928</td>
+<td>MONAI</td>
+<td>Replace <code>raise UserWarning</code> with <code>warnings.warn()</code></td>
+<td>Merged 30 Jun 2026</td>
+<td>About 11 days</td>
+</tr>
+<tr>
+<td>#8930</td>
+<td>MONAI</td>
+<td>Add missing <code>stacklevel=2</code> to warnings in losses</td>
+<td>Merged 26 Jun 2026</td>
+<td>About 7 days</td>
+</tr>
+<tr>
+<td>#8932</td>
+<td>MONAI</td>
+<td>Add missing <code>stacklevel=2</code> to warnings in metrics</td>
+<td>Merged 25 Jun 2026</td>
+<td>About 6 days</td>
+</tr>
+<tr>
+<td>#3755</td>
+<td>Nipype</td>
+<td>Fix <code>TypeError</code> in DataGrabber output listing with one matching file</td>
+<td>Merged 25 Aug 2026</td>
+<td>About 68 days</td>
+</tr>
+<tr>
+<td>#8921</td>
+<td>MONAI</td>
+<td>Change VarAutoEncoder reparameterisation at evaluation time</td>
+<td>Closed unmerged</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>#8924</td>
+<td>MONAI</td>
+<td>Spelling correction only</td>
+<td>Closed unmerged</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-affine-cases">The affine cases</h3>
+<p>PR #8926 dealt with a crash. In MONAI's <code>DICOMReader</code>, <code>_get_affine</code> computes the affine from DICOM metadata. For a single-slice volume the computation divided by a quantity that is zero when a study has one slice. It raised a division-by-zero error on a geometry that occurs in real practice: a scout view, a localiser, a truncated series. The fix guarded the computation. A crash is an irritating failure. It is also an honest one. The user knows something went wrong.</p>
+<p>PR #8922 dealt with the dishonest version of the same problem, and Figure 3 shows its merged PR page. MONAI's <code>PydicomReader</code> reads DICOM through pydicom, a Python library for working with DICOM files [13]. When the metadata in a file could not support an affine, the reader carried on and said nothing. The user received an image with a default or incomplete geometry and no signal that the geometry was a guess. The fix made the reader issue a warning in that situation. The image still loads. The user now knows its spatial grounding is uncertain and can decide what to do with it.</p>
+<p>[FIGURE 3: Screenshot, MONAI PR #8922 merged pull request page]</p>
+<figure><img alt="Figure 3. The merged pull request page for MONAI #8922, showing the change that made PydicomReader warn when it cannot determine the image affine." src="figures/fig3_screenshot_pr8922.png"><figcaption>Figure 3. The merged pull request page for MONAI #8922, showing the change that made PydicomReader warn when it cannot determine the image affine.</figcaption></figure><p><strong>Figure 3.</strong> The merged pull request page for MONAI #8922, showing the change that made <code>PydicomReader</code> warn when it cannot determine the image affine.</p>
+<p>The difference between the two cases matters more than either fix. A crash stops a pipeline and costs time. Silence costs accuracy and gives no receipt.</p>
+<h3 id="the-warnings-cases">The warnings cases</h3>
+<p>Three merged PRs concerned how MONAI warns its users. PR #8928 fixed a misuse in <code>verify_report_format</code>. The code used <code>raise UserWarning</code>, which treats a warning category as an exception and stops execution. That is the wrong behaviour for a condition the code meant to flag and then continue past. The fix used <code>warnings.warn()</code>, which records the warning and lets execution proceed.</p>
+<p>PRs #8930 and #8932 fixed the same fault in two places. Calls to <code>warnings.warn()</code> in losses and in metrics were missing <code>stacklevel=2</code>. Without that argument, a warning points at the line inside the library that issued it. With it, the warning points at the user's own code. These were one-argument changes, merged on 25 and 26 June 2026.</p>
+<h3 id="the-nipype-case">The Nipype case</h3>
+<p>PR #3755 fixed Nipype's <code>DataGrabber</code> interface, which collects files matching a template pattern and passes them on as pipeline inputs. Its <code>_list_outputs</code> method failed with a <code>TypeError</code> when a template matched exactly one file. The code expected a collection and mishandled the single result. A pipeline that worked with two matching scans broke with one.</p>
+<p>I opened the PR on 18 June 2026. It merged on 25 August 2026. Nothing went wrong in between. Nipype has a small maintainer group and a long queue. The change was correct and tested, and it waited its turn. The fault is easy to miss in testing, where example datasets usually hold several files per pattern. It is also the fault most likely to meet a new user, whose first test dataset often holds exactly one scan.</p>
+<h2 id="discussion">Discussion</h2>
+<h3 id="geometry-silence-and-the-safety-literature">Geometry, silence, and the safety literature</h3>
+<p>Zech and colleagues showed in 2018 that a pneumonia model's performance changed across hospital systems in ways that headline metrics hid [14]. Oakden-Rayner and colleagues gave this pattern a name, hidden stratification: a model can score well overall while failing on a subgroup the evaluation never separated out [15]. Geometry faults belong to the same family. They put specific images in the wrong place while the pipeline reports success. A reader-level fix such as #8922 acts earlier than any model-level check can. It fires when the doubtful image enters the system.</p>
+<p>Safety work in other fields has treated the crash-versus-silence distinction seriously for decades. Reason's account of latent failures describes faults that sit in a system for a long time before they combine with local conditions to cause harm [17]. Leveson argues that safety is a control problem, and that missing feedback recurs as a cause of failure in well-engineered systems [18]. A reader that cannot determine an affine and says nothing is missing feedback in that sense. The fix in #8922 was a warning. It cost a few lines. It closed a feedback gap. Registration, measurement, and modelling all inherit the reader's geometry, right or wrong.</p>
+<h3 id="warnings-as-an-interface-with-users">Warnings as an interface with users</h3>
+<p>Warnings get treated as decoration. They are an interface, and this subset shows three ways it breaks: a warning raised as an exception stops work it meant to flag; a warning without <code>stacklevel</code> points at the wrong address; a missing warning leaves the user with nothing at all. Willemink and colleagues, writing in <em>Radiology</em>, stress that errors introduced early in data handling are hard to detect later [16]. Warnings can catch an error at the moment it is introduced. They work only when raised correctly and aimed at code the user can change.</p>
+<p>The clinical literature on alerts makes a parallel point. Goddard and colleagues reviewed automation bias in clinical decision support and found that users can follow automated output past the point where their own judgement should have stopped them [19]. Lyell and Coiera linked the same problem to verification complexity: the harder a system makes checking, the less checking happens [20]. Parasuraman and Riley described misuse and disuse of automation as two ends of a trust problem [21]. Library warnings sit in the middle of that pattern. If a library cries wolf, users filter its warnings out. If it stays silent, users trust output they should have questioned. A correct warning is calibration work between those two failures. Amershi and colleagues found that data handling and feedback loops caused more practical difficulty than model code itself [31]. The warnings cases here are that finding at small scale.</p>
+<h3 id="edge-cases-in-heterogeneous-clinical-data">Edge cases in heterogeneous clinical data</h3>
+<p>Single-slice volumes. A single matching file. Metadata that cannot support an affine. None of these is exotic. Clinical data varies because patients, scanners, and protocols vary. Kahn and colleagues built a harmonised framework for assessing reused health record data because secondary data arrives with faults that primary users never noticed [22]. Weiskopf and Weng reached a matching finding: fitness for a new use has to be checked, not assumed [23].</p>
+<p>Test suites reflect the data their authors had at hand. A dataset with many slices per volume will not expose a division by zero on one slice. A dataset with several files per template will not expose a single-file <code>TypeError</code>. Maier-Hein and colleagues showed that rankings in biomedical image analysis competitions can turn on evaluation details that look minor [24]. Isensee and colleagues built nnU-Net on the observation that careful handling of data specifics beats many architectural changes [25]. Seyyed-Kalantari and colleagues documented underdiagnosis bias in chest radiograph models applied to under-served patient groups [26]. Their setting was model behaviour, not file reading. The shared point stands: performance on the cases in front of you during development is weak evidence about the cases you did not have.</p>
+<h3 id="what-the-refusals-and-the-wait-taught-me">What the refusals and the wait taught me</h3>
+<p>This part is in the first person. The record is mine and so are the mistakes in it.</p>
+<p>The VAE change was mine and it did not land. The maintainers were not wrong. In PR #8921 I proposed changing how MONAI's <code>VarAutoEncoder</code> handles reparameterisation at evaluation time. That is a substantive algorithmic change. It needs a stronger case than a defect fix: evidence about the current behaviour, a design discussion before code, and agreement that the behaviour is wrong rather than a choice I disagreed with. I opened code first. The PR closed unmerged. I did not argue. The refusal told me I had skipped a conversation that should have come first.</p>
+<p>PR #8924 was worse, in a smaller way. It corrected a spelling mistake. That was all. Maintainer review time is the scarcest resource in these projects, and I spent some of it on a change that did not need to exist on its own. It closed unmerged and I have not filed a change like it since. There is a calibre threshold below which a contribution costs a project more than it gives. I found that threshold by crossing it.</p>
+<p>The 68 days on Nipype #3755 tested a different habit. I wrote no reminder comments. I sent no messages asking for attention. The fix was tested, the description said what it did, and I had nothing new to add, so I added nothing. It merged when a maintainer reached it. Gousios and colleagues found that review decisions turn on factors a contributor can partly control, such as tests and change size, and partly cannot, such as maintainer load [27]. Tsay and colleagues found that discussion on a PR shapes how a contribution is judged, with social and technical signals mixed together [28]. Steinmacher and colleagues catalogued barriers newcomers face, including discouragement during long silences [29]. I felt that discouragement around day 40. I left the PR alone anyway.</p>
+<p>My working rules for review threads came out of this period. State the defect plainly. Show the reproduction. Answer the technical point and drop the rest. Ask one question when a request is unclear, then wait. When the answer is no, thank the reviewer and stop. Baltes and Diehl describe a shift from knowing techniques to knowing where they apply [30]. Review threads teach the second kind of knowledge faster than solo work does.</p>
+<p>For RQ3, the answer is short. Small changes with tests merged. A behaviour change proposed as code, with no prior design discussion, did not. A trivial change did not. Silence usually meant a queue, and treating it as a queue worked.</p>
+<h3 id="limitations">Limitations</h3>
+<p>The sample is nine PRs. No claim here should be read as more than a description of those nine cases.</p>
+<p>The contributor and the analyst are the same person. I selected the cases. A different analyst might have chosen differently. The full record is public, which limits how far that bias can stretch the account. It does not remove it.</p>
+<p>A merge is weak evidence of downstream effect. These fixes are in released code, so projects that update MONAI or Nipype receive them. I have no data on how many pipelines changed behaviour as a result, and no clinical outcome is claimed. Whether the warning in #8922 has ever changed a user's decision is unknown.</p>
+<p>The subset reflects where I looked. I read MONAI's DICOM readers closely in June 2026, so that is where I found faults. Repositories I did not read closely contribute nothing here, and their absence says nothing about their quality.</p>
+<h2 id="conclusions">Conclusions</h2>
+<p>Nine PRs is a small record, and it points one way. The faults that mattered most were faults of silence: an affine that could not be determined and was not reported, warnings aimed at the wrong line, a warning raised in a form that broke the code path it meant to protect. The fixes were small. Tests made them reviewable, and review made them trustworthy enough to merge. The two refusals were also useful. One set the boundary for algorithmic changes, which need a design conversation before code. One set the floor for contribution calibre, below which a PR wastes the time it asks for. I learned both boundaries in public, on small changes. That was the cheap way to learn them.</p>
+<p>A blunt claim follows from the count. Four of the seven merged PRs in this record (#8922, #8928, #8930, #8932) changed nothing about what the software computes. They changed what the software says when something is wrong, or whether it says anything at all. In imaging infrastructure the warning is not decoration on the safety case. Most of the time it is the safety case, because the researcher or clinician downstream can only act on failures the software admits to. A library that cannot determine the geometry of a scan and proceeds without a word has not made a neutral choice. It has made the dangerous one.</p>
+<h3 id="future-work">Future Work</h3>
+<p>Three follow-on studies would test whether the pattern in this paper holds beyond one contributor's record.</p>
+<p>The first is prospective. Contributors to imaging projects would log each PR at filing: defect type, failure mode (crash, wrong output, silence), tests supplied, and outcome. A log kept across many contributors would show whether silent failures really do cluster in reader and metadata code, or whether that pattern is an artefact of where I read closely in 2026.</p>
+<p>The second links merges to adoption. A merged fix matters only when downstream projects take the release that contains it. Release notes, download records, and version pins can be traced to estimate how many projects picked up fixes such as MONAI #8922, and how long adoption took. That work would turn merge counts into a harder measure of effect.</p>
+<p>The third is a taxonomy. The cases here suggest a classification of silent imaging failures: geometry faults, missing warnings, misdirected warnings, and single-item collection faults. A shared taxonomy, tested against defect reports from several projects, would give maintainers a common vocabulary for triage, and a way to judge small fixes by the failure class they remove rather than by their size in lines of code.</p>
+<h2 id="declarations">Declarations</h2>
+<p><strong>Funding.</strong> None. This work received no funding from any source.</p>
+<p><strong>Conflicts of interest.</strong> I declare no conflicts of interest and no industry affiliations of any kind. I am a fully independent researcher, with no financial interest in MONAI, Nipype, or ngff-zarr and no role in governing any of them. (Methods note: I am also the contributor whose pull requests are analysed, as stated in the Methods; that is a feature of the study design, not a financial interest.)</p>
+<p><strong>Data availability.</strong> All pull requests analysed are public on GitHub under the repositories named in Table 1, authored by github.com/rtmalikian. The extraction date was 21 October 2026.</p>
+<p><strong>Ethics.</strong> This study used public software records only. It involved no human participants, no patient data, and no clinical images.</p>
+<p><strong>Author contributions.</strong> Sole author: contributions, extraction, and writing.</p>
+<h2 id="references-bibliography">References (Bibliography)</h2>
+<ol>
+<li>Malikian R, et al. In vivo roughening of retrieved total knee arthroplasty femoral components. Knee. 2014.</li>
+<li>Malikian R, et al. Design and evaluation of a four-station knee simulator. J Bioeng Biomed Sci. 2013. doi:10.4172/2155-9538.1000125.</li>
+<li>National Electrical Manufacturers Association. Digital Imaging and Communications in Medicine (DICOM) Standard, PS3. Rosslyn, VA: NEMA.</li>
+<li>Bidgood WD Jr, Horii SC, Prior FW, Van Syckle DE. Understanding and using DICOM, the data interchange standard for biomedical imaging. J Am Med Inform Assoc. 1997;4(3):199-212.</li>
+<li>Pianykh OS. Digital Imaging and Communications in Medicine: A Practical Introduction and Survival Guide. 2nd ed. Berlin: Springer; 2012.</li>
+<li>Larobina M, Murino L. Medical image file formats. J Digit Imaging. 2014;27(2):200-206.</li>
+<li>Cardoso MJ, Li W, Brown R, et al. MONAI: An open-source framework for deep learning in healthcare. arXiv:2211.02701. 2022.</li>
+<li>Gorgolewski K, Burns CD, Madison C, et al. Nipype: a flexible, lightweight and extensible neuroimaging data processing framework in Python. Front Neuroinform. 2011;5:13.</li>
+<li>Fedorov A, Beichel R, Kalpathy-Cramer J, et al. 3D Slicer as an image computing platform for the Quantitative Imaging Network. Magn Reson Imaging. 2012;30(9):1323-1341.</li>
+<li>Avants BB, Tustison NJ, Song G, Cook PA, Klein A, Gee JC. A reproducible evaluation of ANTs similarity metric performance in brain image registration. Neuroimage. 2011;54(3):2033-2044.</li>
+<li>Moore J, Allan C, Besson S, et al. OME-NGFF: a next-generation file format for expanding bioimaging data-access strategies. J Cell Biol. 2021;220(11):e202108095.</li>
+<li>Sculley D, Holt G, Golovin D, et al. Hidden technical debt in machine learning systems. Adv Neural Inf Process Syst. 2015;28:2503-2511.</li>
+<li>Mason D. SU-E-T-33: pydicom: an open source DICOM library. Med Phys. 2011;38(6):3493.</li>
+<li>Zech JR, Badgeley MA, Liu M, Costa AB, Titano JJ, Oermann EK. Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: a cross-sectional study. PLoS Med. 2018;15(11):e1002683.</li>
+<li>Oakden-Rayner L, Dunnmon J, Carneiro G, Ré C. Hidden stratification causes clinically meaningful failures in machine learning for medical imaging. Proc ACM Conf Health Inference Learn. 2020:151-159.</li>
+<li>Willemink MJ, Koszek WA, Hardell C, et al. Preparing medical imaging data for machine learning. Radiology. 2020;295(1):4-15.</li>
+<li>Reason J. Human Error. Cambridge: Cambridge University Press; 1990.</li>
+<li>Leveson NG. Engineering a Safer World: Systems Thinking Applied to Safety. Cambridge, MA: MIT Press; 2011.</li>
+<li>Goddard K, Roudsari A, Wyatt JC. Automation bias: a systematic review of frequency, effect mediators, and mitigators. J Am Med Inform Assoc. 2012;19(1):121-127.</li>
+<li>Lyell D, Coiera E. Automation bias and verification complexity: a systematic review. J Am Med Inform Assoc. 2017;24(2):423-431.</li>
+<li>Parasuraman R, Riley V. Humans and automation: use, misuse, disuse, abuse. Hum Factors. 1997;39(2):230-253.</li>
+<li>Kahn MG, Callahan TJ, Barnard J, et al. A harmonized data quality assessment terminology and framework for the secondary use of electronic health record data. EGEMS (Wash DC). 2016;4(1):1244.</li>
+<li>Weiskopf NG, Weng C. Methods and dimensions of electronic health record data quality assessment: enabling reuse for clinical research. J Am Med Inform Assoc. 2013;20(1):144-151.</li>
+<li>Maier-Hein L, Eisenmann M, Reinke A, et al. Why rankings of biomedical image analysis competitions should be interpreted with care. Nat Commun. 2018;9(1):5217.</li>
+<li>Isensee F, Jaeger PF, Kohl SAA, Petersen J, Maier-Hein KH. nnU-Net: a self-configuring method for deep learning-based semantic segmentation. Nat Methods. 2021;18(2):203-211.</li>
+<li>Seyyed-Kalantari L, Zhang H, McDermott M, Chen IY, Ghassemi M. Underdiagnosis bias of artificial intelligence algorithms applied to chest radiographs in under-served patient populations. Nat Med. 2021;27(12):2176-2182.</li>
+<li>Gousios G, Pinzger M, van Deursen A. An exploratory study of the pull-based software development model. Proc 36th Int Conf Softw Eng. 2014:345-355.</li>
+<li>Tsay J, Dabbish L, Herbsleb J. Influence of social and technical factors for evaluating contribution in GitHub. Proc 36th Int Conf Softw Eng. 2014:356-366.</li>
+<li>Steinmacher I, Silva MAG, Gerosa MA, Redmiles DF. Social barriers faced by newcomers placing their first contribution in open source software projects. Proc 19th ACM Conf Comput Support Coop Work Soc Comput. 2015:1379-1392.</li>
+<li>Baltes S, Diehl S. Towards a theory of software development expertise. Proc 26th ACM Joint Meet Eur Softw Eng Conf Symp Found Softw Eng. 2018:187-200.</li>
+<li>Amershi S, Begel A, Bird C, et al. Software engineering for machine learning: a case study. Proc IEEE/ACM 41st Int Conf Softw Eng: Softw Eng Pract. 2019:291-300.</li>
+</ol>
+</article>
+<aside>
+<div class="box dl">
+<h3>Download</h3>
+<a class="btn" href="https://github.com/rtmalikian/medical-imaging-dicom-open-source-reliability/raw/main/article2-medical-imaging.pdf">Download PDF (full article)</a>
+<a class="btn alt" href="https://github.com/rtmalikian/medical-imaging-dicom-open-source-reliability/raw/main/README.md">Markdown source (README)</a>
+<a class="btn alt" href="https://github.com/rtmalikian/medical-imaging-dicom-open-source-reliability/raw/main/malikian_pr_dataset_2026-10-21.csv">Dataset (CSV)</a>
+<p>One click — no sign-up, no paywall.</p>
+</div>
+<div class="box" id="cite">
+<h3>Cite this article</h3>
+<p>Malikian R. Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026). Version 1.0; 2026. DOI: 10.5281/zenodo.23549102</p>
+<p><strong>BibTeX</strong> <button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('bib').innerText)">Copy</button></p>
+<pre id="bib">@misc{malikian2026imaging,
+  author       = {Malikian, Raphael},
+  title        = {Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026)},
+  year         = {2026},
+  version      = {1.0},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.23549102},
+  url          = {https://doi.org/10.5281/zenodo.23549102},
+  note         = {Retrospective analysis of open-source contributions}
+}</pre>
+<p><strong>RIS</strong> <button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('ris').innerText)">Copy</button></p>
+<pre id="ris">TY  - GEN
+AU  - Malikian, Raphael
+TI  - Silent Failures in the Imaging Stack: A Retrospective Analysis of Open-Source Contributions to Medical Imaging Software: DICOM Geometry, Warnings Discipline, and Pipeline Reliability (2025-2026)
+PY  - 2026
+DO  - 10.5281/zenodo.23549102
+UR  - https://doi.org/10.5281/zenodo.23549102
+ER  -</pre>
+</div>
+<div class="box">
+<h3>Article information</h3>
+<p>Published: 22 October 2026 (Version 1.0), Zenodo preprint.</p>
+<p>Funding: none. Conflicts of interest: the author declares no conflicts of interest and no industry affiliations (see Declarations in the full text).</p>
+<p>Correspondence: Raphael Malikian, <a href="mailto:rtmalikian@gmail.com">rtmalikian@gmail.com</a>, Palmdale, CA, USA. ORCID <a href="https://orcid.org/0009-0008-4326-4205">0009-0008-4326-4205</a>.</p>
+<p>Peer review: this landing page reproduces the deposited manuscript; any journal peer-review status is stated in the repository README.</p>
+</div>
+<div class="box">
+<h3>Contents</h3>
+<ul class="contents"><li><a href="#abstract">Abstract</a></li><li><a href="#introduction">Introduction</a></li><li><a href="#methods">Methods</a></li><li><a href="#results">Results</a></li><li><a href="#discussion">Discussion</a></li><li><a href="#conclusions">Conclusions</a></li><li><a href="#declarations">Declarations</a></li><li><a href="#references-bibliography">References (Bibliography)</a></li></ul>
+</div>
+<div class="box">
+<h3>Keywords</h3>
+<ul><li>medical imaging</li><li>DICOM</li><li>MONAI</li><li>Nipype</li><li>open-source software</li><li>patient safety</li><li>affine transformation</li><li>software reliability</li></ul>
+</div>
+<div class="box">
+<h3>Links</h3>
+<ul>
+<li><a href="https://github.com/rtmalikian/medical-imaging-dicom-open-source-reliability">GitHub repository</a></li>
+<li><a href="https://zenodo.org/records/23549102">Zenodo record</a> (DOI: <a href="https://doi.org/10.5281/zenodo.23549102">10.5281/zenodo.23549102</a>)</li>
+<li><a href="https://orcid.org/0009-0008-4326-4205">ORCID</a></li>
+</ul>
+</div>
+</aside>
+</div>
+<footer>
+<p>This is an open access article distributed under the terms of the Creative Commons Attribution 4.0 International Licence (CC BY 4.0), which permits use, distribution, and reproduction in any medium, provided the original author and source are credited.</p>
+<p>© 2026 Raphael Malikian. DOI: <a href="https://doi.org/10.5281/zenodo.23549102">https://doi.org/10.5281/zenodo.23549102</a></p>
+<p class="seriesline">Open-Source Retrospectives — Raphael Malikian · Retrospective Analyses of Open-Source Contributions</p>
+</footer>
+</div>
+</body>
+</html>
